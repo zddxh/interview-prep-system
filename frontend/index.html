@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>面试准备系统</title>
+<style>
+:root {
+  --bg: #f8f9fb;
+  --surface: #fff;
+  --border: #e2e5ea;
+  --text: #1a1a2e;
+  --muted: #6b7280;
+  --accent: #6366f1;
+  --accent-light: #eef2ff;
+  --green: #10b981;
+  --green-bg: #ecfdf5;
+  --red: #ef4444;
+  --red-bg: #fef2f2;
+  --yellow: #f59e0b;
+  --yellow-bg: #fffbeb;
+  --blue: #3b82f6;
+  --radius: 10px;
+  --shadow: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* Layout */
+.app{display:flex;min-height:100vh}
+.sidebar{
+  width: 240px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  z-index: 10;
+}
+.sidebar .logo{
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--accent);
+  margin-bottom: 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sidebar .nav{flex:1}
+.sidebar .nav-item{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  margin-bottom: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--muted);
+  transition: all .15s;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+}
+.sidebar .nav-item:hover{background:var(--accent-light);color:var(--accent)}
+.sidebar .nav-item.active{background:var(--accent-light);color:var(--accent);font-weight:600}
+.sidebar .nav-item .icon{font-size:18px;width:24px;text-align:center}
+.sidebar .nav-item .badge{
+  margin-left: auto;
+  background: var(--accent);
+  color: #fff;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+.sidebar .status{
+  margin-top: auto;
+  padding: 12px;
+  background: var(--bg);
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.sidebar .status .dot{
+  display: inline-block;
+  width: 8px;height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+.sidebar .status .dot.on{background:var(--green)}
+.sidebar .status .dot.off{background:var(--border)}
+
+.main{
+  flex:1;
+  padding: 32px 40px;
+  max-width: 860px;
+  overflow-y: auto;
+}
+
+/* Cards */
+.card{
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+.card h2{font-size:20px;margin-bottom:6px;font-weight:700}
+.card h3{font-size:15px;margin:20px 0 10px;color:var(--accent);font-weight:600}
+.card .desc{color:var(--muted);font-size:13px;margin-bottom:20px}
+
+/* Forms */
+label{display:block;font-size:13px;margin-bottom:5px;color:var(--text);font-weight:600}
+input[type=text],input[type=file],textarea,select{
+  width:100%;
+  padding:10px 14px;
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:8px;
+  color:var(--text);
+  font-size:14px;
+  font-family:inherit;
+  margin-bottom:14px;
+  transition:border-color .2s;
+}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(99,102,241,.1)}
+textarea{min-height:100px;resize:vertical}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:10px 20px;border-radius:8px;border:none;
+  font-size:14px;font-weight:600;cursor:pointer;
+  transition:all .15s;font-family:inherit;
+}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#4f46e5;box-shadow:0 4px 12px rgba(99,102,241,.3)}
+.btn-outline{background:var(--surface);color:var(--accent);border:1.5px solid var(--accent)}
+.btn-outline:hover{background:var(--accent-light)}
+.btn-ghost{background:none;color:var(--muted)}
+.btn-ghost:hover{color:var(--text);background:var(--bg)}
+.btn-green{background:var(--green-bg);color:var(--green);border:1px solid var(--green)}
+.btn-green:hover{background:var(--green);color:#fff}
+.btn-red{background:var(--red-bg);color:var(--red);border:1px solid var(--red)}
+.btn-red:hover{background:var(--red);color:#fff}
+.btn-sm{padding:6px 14px;font-size:13px}
+.btn-lg{padding:14px 32px;font-size:16px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+
+/* Tabs */
+.tabs{display:flex;gap:4px;margin-bottom:18px;background:var(--bg);border-radius:8px;padding:4px}
+.tab{
+  flex:1;padding:9px 14px;border-radius:6px;border:none;
+  background:none;color:var(--muted);font-size:13px;font-weight:600;
+  cursor:pointer;font-family:inherit;transition:all .15s;
+}
+.tab.active{background:var(--surface);color:var(--accent);box-shadow:var(--shadow)}
+
+/* Alerts */
+.alert{
+  padding:12px 16px;border-radius:8px;font-size:13px;margin:12px 0;
+}
+.alert-success{background:var(--green-bg);color:#065f46;border:1px solid #a7f3d0}
+.alert-error{background:var(--red-bg);color:#991b1b;border:1px solid #fecaca}
+.alert-info{background:var(--accent-light);color:#3730a3;border:1px solid #c7d2fe}
+
+/* Progress */
+.progress-steps{
+  display:flex;gap:8px;margin-bottom:28px;
+}
+.progress-steps .step{
+  flex:1;text-align:center;padding:10px 8px;border-radius:8px;
+  background:var(--surface);border:2px solid var(--border);
+  font-size:12px;color:var(--muted);transition:all .3s;
+}
+.progress-steps .step.active{border-color:var(--accent);color:var(--accent);background:var(--accent-light)}
+.progress-steps .step.done{border-color:var(--green);color:var(--green);background:var(--green-bg)}
+.progress-steps .step .num{
+  display:inline-block;width:20px;height:20px;line-height:20px;
+  border-radius:50%;background:var(--border);margin-right:4px;font-size:11px;
+}
+.progress-steps .step.active .num{background:var(--accent);color:#fff}
+.progress-steps .step.done .num{background:var(--green);color:#fff}
+
+/* Feedback */
+.feedback-card{
+  background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);
+  padding:20px;margin:16px 0;font-size:13px;white-space:pre-wrap;
+  max-height:500px;overflow-y:auto;line-height:1.6;
+}
+.feedback-card table{width:100%;border-collapse:collapse;margin:10px 0}
+.feedback-card td,.feedback-card th{
+  padding:7px 10px;text-align:left;border-bottom:1px solid var(--border);
+}
+.feedback-card th{font-weight:600;color:var(--muted);font-size:12px}
+.score-bar{
+  display:inline-block;height:6px;border-radius:3px;background:var(--accent);
+  vertical-align:middle;margin-right:8px;
+}
+.score-bar.high{background:var(--green)}
+.score-bar.mid{background:var(--yellow)}
+.score-bar.low{background:var(--red)}
+
+/* Question Navigator */
+.q-nav{
+  display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;
+  padding:12px 16px;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);align-items:center;
+}
+.q-nav .q-nav-label{font-size:12px;color:var(--muted);margin-right:8px;font-weight:600}
+.q-nav .q-dot{
+  width:34px;height:34px;border-radius:50%;border:2px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;
+  background:var(--bg);color:var(--muted);position:relative;
+}
+.q-nav .q-dot:hover{border-color:var(--accent);color:var(--accent);transform:scale(1.1)}
+.q-nav .q-dot.answered{background:var(--green-bg);border-color:var(--green);color:var(--green)}
+.q-nav .q-dot.skipped{background:var(--yellow-bg);border-color:var(--yellow);color:var(--yellow)}
+.q-nav .q-dot.current{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 0 3px rgba(99,102,241,.25)}
+.q-nav .q-dot .score-dot{
+  position:absolute;top:-4px;right:-4px;width:16px;height:16px;
+  border-radius:50%;font-size:8px;line-height:16px;text-align:center;
+  color:#fff;background:var(--green);
+}
+.q-nav .q-dot.skipped .score-dot{background:var(--muted)}
+.q-nav .q-return{
+  margin-left:auto;font-size:12px;color:var(--accent);cursor:pointer;
+  padding:6px 12px;border-radius:6px;border:1px solid var(--accent-light);
+  background:var(--accent-light);display:none;font-weight:600;
+}
+.q-nav .q-return.visible{display:inline-flex;align-items:center;gap:4px}
+
+/* Question */
+.question-box{
+  background:var(--accent-light);border:1px solid #c7d2fe;
+  border-radius:var(--radius);padding:24px;margin:16px 0;
+}
+.question-box .q-tag{
+  display:inline-block;background:var(--accent);color:#fff;
+  padding:3px 12px;border-radius:20px;font-size:12px;font-weight:700;margin-bottom:12px;
+}
+.question-box .q-tag.behavioral{background:var(--blue)}
+.question-box .q-tag.technical{background:var(--accent)}
+.question-box .q-tag.case{background:var(--yellow);color:#78350f}
+.question-box .q-text{font-size:16px;line-height:1.7;font-weight:500}
+.question-box .q-hint{color:var(--muted);font-size:12px;margin-top:10px}
+
+/* Toast */
+.toast{
+  position:fixed;top:20px;right:20px;padding:14px 22px;
+  border-radius:8px;background:var(--surface);border:1px solid var(--green);
+  color:var(--green);font-size:14px;z-index:999;animation:slide .3s ease;
+  box-shadow:0 8px 24px rgba(0,0,0,.12);
+}
+.toast.error{border-color:var(--red);color:var(--red)}
+@keyframes slide{from{transform:translateX(100px);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* Spinner */
+.spinner{
+  display:inline-block;width:20px;height:20px;
+  border:2.5px solid var(--border);border-top-color:var(--accent);
+  border-radius:50%;animation:spin .6s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Config panel */
+.config-panel{
+  border:1px dashed var(--border);border-radius:var(--radius);
+  padding:20px;margin-top:16px;background:var(--bg);
+}
+
+/* Responsive */
+@media(max-width:768px){
+  .app{flex-direction:column}
+  .sidebar{
+    width:100%;height:auto;position:relative;flex-direction:row;
+    padding:12px;gap:4px;overflow-x:auto;
+  }
+  .sidebar .logo{display:none}
+  .sidebar .nav{display:flex;gap:4px}
+  .sidebar .nav-item{flex-shrink:0;font-size:12px;padding:8px 10px}
+  .sidebar .status{display:none}
+  .main{padding:16px}
+  .progress-steps{flex-wrap:wrap}
+  .progress-steps .step{flex:1 1 40%;font-size:11px}
+}
+
+/* Dark mode */
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#0f1117;--surface:#1a1b26;--border:#2a2b3d;
+    --text:#e1e4ea;--muted:#8b949e;
+    --accent-light:rgba(99,102,241,.12);
+    --green-bg:rgba(16,185,129,.1);
+    --red-bg:rgba(239,68,68,.1);
+    --yellow-bg:rgba(245,158,11,.1);
+  }
+  .card{box-shadow:none}
+  .question-box{background:rgba(99,102,241,.08)}
+  input,textarea,select{color:var(--text)}
+  .tab.active{background:var(--surface)}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo">🎯 面试准备</div>
+    <nav class="nav">
+      <button class="nav-item active" data-phase="collection" onclick="navigateTo('collection')">
+        <span class="icon">📋</span> 数据收集
+      </button>
+      <button class="nav-item" data-phase="analysis" onclick="navigateTo('analysis')">
+        <span class="icon">🔍</span> 深度分析
+      </button>
+      <button class="nav-item" data-phase="simulation" onclick="navigateTo('simulation')">
+        <span class="icon">🎙️</span> 模拟面试
+        <span class="badge" id="q-badge" style="display:none">0/0</span>
+      </button>
+      <button class="nav-item" data-phase="report" onclick="navigateTo('report')">
+        <span class="icon">📊</span> 综合报告
+      </button>
+    </nav>
+    <div class="status">
+      <span class="dot" id="status-dot"></span>
+      <span id="status-text">就绪</span>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main" id="main-content"></main>
+</div>
+
+<script>
+// ═══════════════════════ State ═══════════════════════
+const $ = (id) => document.getElementById(id);
+const S = {
+  sessionId: localStorage.getItem('ips_sid'),
+  phase: 'collection',
+  resumeOk: false,
+  jdOk: false,
+  llmOk: false,
+  interview: { questions: [], currentIdx: 0, total: 0, forwardIndex: null },
+};
+
+// ═══════════════════════ API ═══════════════════════
+const api = {
+  async call(method, path, body) {
+    const h = { 'Content-Type': 'application/json', 'X-Session-Id': S.sessionId || '' };
+    const r = await fetch(path, { method, headers: h, body: body && method !== 'GET' ? JSON.stringify(body) : undefined });
+    return r.json();
+  },
+  async upload(path, fd) {
+    const r = await fetch(path, { method: 'POST', headers: { 'X-Session-Id': S.sessionId || '' }, body: fd });
+    return r.json();
+  },
+  post(p, b) { return this.call('POST', p, b); },
+  get(p) { return this.call('GET', p); },
+};
+
+// ═══════════════════════ Helpers ═══════════════════════
+function toast(msg, err) {
+  const el = document.createElement('div');
+  el.className = 'toast' + (err ? ' error' : '');
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2800);
+}
+function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function setStatus(text, ok) {
+  const dot = $('status-dot'), label = $('status-text');
+  dot.className = 'dot ' + (ok ? 'on' : '');
+  label.textContent = text;
+}
+
+function updateSidebar(phase) {
+  S.phase = phase;
+  document.querySelectorAll('.nav-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.phase === phase);
+  });
+}
+
+async function initSession() {
+  if (S.sessionId) {
+    const r = await api.get(`/api/session/status?session_id=${S.sessionId}`);
+    if (r.error) { S.sessionId = null; localStorage.removeItem('ips_sid'); }
+  }
+  if (!S.sessionId) {
+    const r = await api.post('/api/session/start');
+    S.sessionId = r.session_id;
+    localStorage.setItem('ips_sid', S.sessionId);
+  }
+  setStatus('会话已建立', true);
+}
+
+// ═══════════════════════ Navigation ═══════════════════════
+function navigateTo(phase) {
+  updateSidebar(phase);
+  if (phase === 'collection') renderPhase1();
+  else if (phase === 'analysis') renderPhase2();
+  else if (phase === 'simulation') renderPhase3();
+  else if (phase === 'report') renderPhase4();
+}
+
+// ══════════════ Phase 1: Data Collection ══════════════
+function renderPhase1() {
+  updateSidebar('collection');
+  const el = $('main-content');
+  el.innerHTML = `
+    <h2 style="margin-bottom:20px;">📋 第一步：准备面试素材</h2>
+
+    <!-- Resume -->
+    <div class="card">
+      <h2>📄 上传简历</h2>
+      <p class="desc">支持 .txt / .pdf / .docx</p>
+      <div class="tabs" id="cv-tabs">
+        <button class="tab active" onclick="switchTab('cv','file')">📁 文件上传</button>
+        <button class="tab" onclick="switchTab('cv','text')">📝 粘贴文本</button>
+      </div>
+      <div id="cv-file">
+        <input type="file" id="cv-file-input" accept=".txt,.pdf,.docx">
+        <button class="btn btn-primary" onclick="uploadResume()">上传解析</button>
+      </div>
+      <div id="cv-text" style="display:none">
+        <textarea id="cv-text-input" placeholder="粘贴简历内容（第一行写姓名）&#10;&#10;张三&#10;高级后端工程师，5年经验&#10;..." style="min-height:160px"></textarea>
+        <button class="btn btn-primary" onclick="submitResumeText()">提交简历</button>
+      </div>
+      <div id="cv-result"></div>
+    </div>
+
+    <!-- JD -->
+    <div class="card">
+      <h2>📋 职位描述 (JD)</h2>
+      <p class="desc">粘贴JD或通过表单生成</p>
+      <div class="tabs" id="jd-tabs">
+        <button class="tab active" onclick="switchTab('jd','paste')">📝 粘贴</button>
+        <button class="tab" onclick="switchTab('jd','gen')">🤖 按模板生成</button>
+      </div>
+      <div id="jd-paste">
+        <textarea id="jd-textarea" placeholder="粘贴职位描述..." style="min-height:120px"></textarea>
+        <button class="btn btn-primary" onclick="submitJD()">提交JD</button>
+      </div>
+      <div id="jd-gen" style="display:none">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 16px">
+          <div><label>岗位名称</label><input id="jd-title" placeholder="如：高级后端工程师"></div>
+          <div><label>所属行业</label><input id="jd-industry" placeholder="互联网 / 电商"></div>
+          <div><label>工作年限</label><input id="jd-exp" placeholder="如：5-7年"></div>
+          <div><label>薪资范围</label><input id="jd-salary" placeholder="如：30K-45K"></div>
+        </div>
+        <label>补充信息（可选）</label>
+        <input id="jd-extra" placeholder="技术栈、业务场景、团队规模等">
+        <button class="btn btn-primary" onclick="genJD()">生成JD</button>
+      </div>
+      <div id="jd-result"></div>
+    </div>
+
+    <!-- Company -->
+    <div class="card">
+      <h2>🏢 目标公司（可选）</h2>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 16px">
+        <div><label>公司名称</label><input id="co-name" placeholder="如：字节跳动"></div>
+        <div><label>行业</label><input id="co-industry" placeholder="互联网"></div>
+      </div>
+      <label>补充信息</label>
+      <input id="co-extra" placeholder="规模、业务特点等你了解的信息">
+      <button class="btn btn-outline btn-sm" onclick="saveCo()">保存公司信息</button>
+      <span id="co-result" style="margin-left:12px;font-size:13px;color:var(--green)"></span>
+    </div>
+
+    <!-- LLM Config -->
+    <div class="card">
+      <h2>🔑 LLM API 配置（可选）</h2>
+      <p class="desc">配置后可生成真正定制化的问题和分析。支持 DeepSeek / OpenAI / Claude</p>
+      <div style="display:grid;grid-template-columns:auto 1fr;gap:8px 16px;align-items:center">
+        <label style="margin:0">Provider</label>
+        <select id="llm-provider">
+          <option value="deepseek">DeepSeek</option>
+          <option value="openai">OpenAI</option>
+          <option value="claude">Claude</option>
+        </select>
+        <label style="margin:0">API Key</label>
+        <input id="llm-key" type="text" placeholder="sk-..." style="margin:0">
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary btn-sm" onclick="configLLM()">连接测试</button>
+        <span id="llm-status" style="font-size:13px;"></span>
+      </div>
+    </div>
+
+    <!-- Go -->
+    <div class="card" style="text-align:center">
+      <h2>🚀 一切就绪</h2>
+      <p class="desc">确认信息无误后，开始深度分析</p>
+      <button class="btn btn-primary btn-lg" onclick="startAnalysis()">
+        ⚡ 开始深度分析
+      </button>
+    </div>
+  `;
+}
+
+function switchTab(section, tab) {
+  document.querySelectorAll(`#${section}-tabs .tab`).forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  if (section === 'cv') {
+    $('cv-file').style.display = tab === 'file' ? '' : 'none';
+    $('cv-text').style.display = tab === 'text' ? '' : 'none';
+  } else {
+    $('jd-paste').style.display = tab === 'paste' ? '' : 'none';
+    $('jd-gen').style.display = tab === 'gen' ? '' : 'none';
+  }
+}
+
+async function uploadResume() {
+  const f = $('cv-file-input').files[0];
+  if (!f) return toast('请选择文件', true);
+  const fd = new FormData(); fd.append('file', f);
+  const r = await api.upload('/api/resume/upload', fd);
+  if (r.success) {
+    S.resumeOk = true;
+    $('cv-result').innerHTML = `<div class="alert alert-success">✓ ${r.message} | 技能: ${(r.skills_found||[]).join(', ') || '未检测到'}</div>`;
+    setStatus('简历已加载', true);
+    toast('简历解析成功');
+  } else toast(r.error, true);
+}
+
+async function submitResumeText() {
+  const t = $('cv-text-input').value.trim();
+  if (!t) return toast('请输入内容', true);
+  const fd = new FormData(); fd.append('text', t);
+  const r = await api.upload('/api/resume/upload', fd);
+  if (r.success) {
+    S.resumeOk = true;
+    $('cv-result').innerHTML = `<div class="alert alert-success">✓ ${r.message}</div>`;
+    setStatus('简历已加载', true);
+  } else toast(r.error, true);
+}
+
+async function submitJD() {
+  const t = $('jd-textarea').value.trim();
+  if (!t) return toast('请输入JD', true);
+  const r = await api.post('/api/jd/text', { text: t });
+  if (r.success) {
+    S.jdOk = true;
+    $('jd-result').innerHTML = `<div class="alert alert-success">✓ ${r.message}（${r.responsibilities_count}条职责）</div>`;
+    toast('JD提交成功');
+  } else toast(r.error, true);
+}
+
+async function genJD() {
+  const r = await api.post('/api/jd/generate', {
+    title: $('jd-title').value || '未指定岗位',
+    industry: $('jd-industry').value || '互联网',
+    experience_years: $('jd-exp').value,
+    salary_range: $('jd-salary').value,
+    extra_info: $('jd-extra').value,
+  });
+  if (r.success) {
+    S.jdOk = true;
+    $('jd-result').innerHTML = `<div class="alert alert-success">✓ ${r.message}</div>`;
+    toast('JD生成成功');
+  } else toast(r.error, true);
+}
+
+async function saveCo() {
+  await api.post('/api/company', {
+    name: $('co-name').value,
+    industry: $('co-industry').value,
+    extra_info: $('co-extra').value,
+  });
+  $('co-result').textContent = '✓ 已保存';
+}
+
+async function configLLM() {
+  const key = $('llm-key').value.trim();
+  const prov = $('llm-provider').value;
+  if (!key) return toast('请输入API Key', true);
+  $('llm-status').innerHTML = '<span class="spinner"></span> 连接中...';
+
+  try {
+    const r = await fetch('/configure', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ api_key: key, provider: prov }),
+    });
+    const j = await r.json();
+    if (j.success) {
+      S.llmOk = true;
+      $('llm-status').innerHTML = `<span style="color:var(--green)">✓ ${j.message}</span>`;
+      setStatus('LLM已连接', true);
+    } else {
+      $('llm-status').innerHTML = `<span style="color:var(--red)">✗ ${j.error}</span>`;
+    }
+  } catch (e) {
+    $('llm-status').innerHTML = `<span style="color:var(--red)">✗ 连接失败</span>`;
+  }
+}
+
+// ══════════════ Phase 2: Analysis ══════════════
+async function startAnalysis() {
+  if (!S.resumeOk || !S.jdOk) return toast('请先完成简历和JD提交', true);
+
+  updateSidebar('analysis');
+  $('main-content').innerHTML = `
+    <div class="card" style="text-align:center;padding:60px 20px">
+      <div class="spinner" style="width:36px;height:36px;margin:0 auto 20px;"></div>
+      <h2>深度分析中...</h2>
+      <p class="desc">三层交叉分析：简历优化 · 公司调研 · 问题生成</p>
+    </div>
+  `;
+  setStatus('分析中...', false);
+
+  const r = await api.post('/api/analyze');
+  if (r.success) {
+    setStatus('分析完成', true);
+    toast('分析完成');
+    setTimeout(() => renderPhase3(), 600);
+  } else {
+    $('main-content').innerHTML = `<div class="card"><div class="alert alert-error">分析失败：${r.error}</div></div>`;
+    setStatus('分析失败', false);
+  }
+}
+
+function renderPhase2() {
+  // From sidebar click — show a message if analysis hasn't been done
+  if (!S.resumeOk || !S.jdOk) {
+    $('main-content').innerHTML = `
+      <div class="card" style="text-align:center;padding:40px">
+        <h2>🔍 深度分析</h2>
+        <p class="desc">请先在「数据收集」步骤完成简历和JD的提交</p>
+        <button class="btn btn-primary" onclick="navigateTo('collection')">返回数据收集</button>
+      </div>
+    `;
+    return;
+  }
+  startAnalysis();
+}
+
+// ══════════════ Phase 3: Interview ══════════════
+async function renderPhase3() {
+  updateSidebar('simulation');
+  $('main-content').innerHTML = `
+    <div class="card" style="text-align:center;padding:60px 20px">
+      <div class="spinner" style="width:36px;height:36px;margin:0 auto 20px;"></div>
+      <h2>准备面试...</h2>
+    </div>
+  `;
+
+  const r = await api.post('/api/interview/start');
+  if (!r.success) {
+    $('main-content').innerHTML = `<div class="card"><div class="alert alert-error">${r.error}</div><button class="btn btn-primary" onclick="navigateTo('collection')">返回准备</button></div>`;
+    return;
+  }
+
+  S.interview = {
+    questions: r.questions_summary || [],
+    total: r.total_questions,
+    currentIdx: 0,
+    forwardIndex: null,
+  };
+
+  updateQBadge(0, S.interview.total);
+
+  $('main-content').innerHTML = `
+    <h2 style="margin-bottom:20px;">🎙️ 模拟面试</h2>
+
+    <div id="q-nav-bar" class="q-nav"></div>
+
+    <div class="card">
+      <div class="feedback-card" id="interview-intro">${esc(r.intro)}</div>
+    </div>
+
+    <div id="question-area"></div>
+
+    <div class="card" id="answer-card">
+      <h3>✍️ 你的回答</h3>
+      <textarea id="answer-input" placeholder="在此输入你的回答...&#10;&#10;💡 建议使用 STAR 原则（情境-任务-行动-结果）" style="min-height:160px;font-size:14px"></textarea>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span id="char-count" style="font-size:12px;color:var(--muted)">0 字</span>
+        <div class="btn-row" style="margin:0">
+          <button class="btn btn-ghost btn-sm" onclick="getHint()">💡 提示</button>
+          <button class="btn btn-outline btn-sm" onclick="skipQ()">⏭ 跳过</button>
+          <button class="btn btn-primary" onclick="submitAnswer()">📤 提交回答</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="feedback-area"></div>
+    <div id="next-area" style="text-align:center;margin-top:20px"></div>
+  `;
+
+  // 初始化题目导航
+  refreshNav();
+
+  // Update char count
+  $('answer-input').addEventListener('input', () => {
+    $('char-count').textContent = `${$('answer-input').value.length} 字`;
+  });
+
+  // Keyboard shortcut
+  $('answer-input').addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') submitAnswer();
+  });
+
+  showQuestion(r.first_question, 1);
+  setStatus('面试中', true);
+}
+
+function showQuestion(qText, num) {
+  if (!qText) return;
+  const lines = qText.split('\n');
+  let body = '', meta = '';
+
+  for (const l of lines) {
+    const t = l.trim();
+    if (!t || t.startsWith('─') || t.startsWith('=')) continue;
+    if (t.startsWith('📌') || t.startsWith('💡')) meta += t + '\n';
+    else body += t + '\n';
+  }
+
+  // Detect type
+  let typeClass = 'behavioral';
+  if (qText.includes('技术') || qText.includes('technical')) typeClass = 'technical';
+  if (qText.includes('案例') || qText.includes('case')) typeClass = 'case';
+
+  const typeLabel = { behavioral: '行为面试', technical: '技术问题', case: '案例分析' };
+
+  $('question-area').innerHTML = `
+    <div class="question-box">
+      <span class="q-tag ${typeClass}">${typeLabel[typeClass] || typeClass} · 第 ${num}/${S.interview.total} 题</span>
+      <div class="q-text">${esc(body||qText).replace(/\n/g,'<br>')}</div>
+      ${meta ? `<div class="q-hint">${esc(meta).replace(/\n/g,'<br>')}</div>` : ''}
+    </div>
+  `;
+}
+
+async function submitAnswer() {
+  const answer = $('answer-input').value.trim();
+  if (!answer) return toast('请输入回答', true);
+
+  // Disable
+  $('answer-input').disabled = true;
+  document.querySelector('#answer-card .btn-row').innerHTML = '<span class="spinner"></span> 评估中...';
+
+  const r = await api.post('/api/interview/answer', { answer });
+  if (!r.success) return toast(r.error, true);
+
+  // 显示反馈
+  $('feedback-area').innerHTML = `<div class="card"><h3>📊 评估反馈</h3><div class="feedback-card">${renderFeedback(r.feedback)}</div></div>`;
+
+  // 同步导航状态
+  await refreshNav();
+
+  if (r.is_complete) {
+    $('answer-card').style.display = 'none';
+    $('question-area').innerHTML = '';
+    $('next-area').innerHTML = `
+      <div class="alert alert-success" style="font-size:16px;text-align:center">🎉 面试全部完成！</div>
+      <button class="btn btn-primary btn-lg" onclick="navigateTo('report')" style="margin-top:16px">📊 查看综合报告</button>
+    `;
+    setStatus('面试完成', true);
+    updateQBadge(S.interview.total, S.interview.total);
+  } else if (S.interview.forwardIndex != null) {
+    // 回跳重答 — 自动返回原进度
+    const target = S.interview.forwardIndex;
+    S.interview.forwardIndex = null;
+    const jr = await api.post('/api/interview/jump', { question_index: target });
+    if (jr.success) {
+      S.interview.currentIdx = target;
+      updateQBadge(target, S.interview.total);
+      await refreshNav();
+      showQuestion(jr.question_text, target + 1);
+      // 恢复之前的回答（如果有）
+      $('answer-input').value = jr.previous_answer || '';
+      $('char-count').textContent = jr.previous_answer ? `${jr.previous_answer.length} 字` : '0 字';
+      $('answer-input').disabled = false;
+      document.querySelector('#answer-card .btn-row').innerHTML = `
+        <button class="btn btn-ghost btn-sm" onclick="getHint()">💡 提示</button>
+        <button class="btn btn-outline btn-sm" onclick="skipQ()">⏭ 跳过</button>
+        <button class="btn btn-primary" onclick="submitAnswer()">📤 提交回答</button>
+      `;
+    }
+    toast('✓ 修改已保存，已回到当前题目');
+  } else if (r.next_question) {
+    showQuestion(r.next_question, S.interview.currentIdx + 1);
+    $('answer-input').disabled = false;
+    $('answer-input').value = '';
+    $('char-count').textContent = '0 字';
+    document.querySelector('#answer-card .btn-row').innerHTML = `
+      <button class="btn btn-ghost btn-sm" onclick="getHint()">💡 提示</button>
+      <button class="btn btn-outline btn-sm" onclick="skipQ()">⏭ 跳过</button>
+      <button class="btn btn-primary" onclick="submitAnswer()">📤 提交回答</button>
+    `;
+  }
+}
+
+async function skipQ() {
+  const r = await api.post('/api/interview/skip');
+  if (!r.success) return toast(r.error, true);
+
+  $('feedback-area').innerHTML = `<div class="alert alert-info">⏭ 已跳过本题</div>`;
+
+  // 同步导航状态
+  await refreshNav();
+
+  if (r.is_complete) {
+    $('answer-card').style.display = 'none';
+    $('question-area').innerHTML = '';
+    $('next-area').innerHTML = `
+      <div class="alert alert-success" style="font-size:16px;text-align:center">🎉 面试全部完成！</div>
+      <button class="btn btn-primary btn-lg" onclick="navigateTo('report')">📊 查看综合报告</button>
+    `;
+    updateQBadge(S.interview.total, S.interview.total);
+  } else if (S.interview.forwardIndex != null) {
+    // 回跳后跳过 — 自动返回原进度
+    const target = S.interview.forwardIndex;
+    S.interview.forwardIndex = null;
+    const jr = await api.post('/api/interview/jump', { question_index: target });
+    if (jr.success) {
+      S.interview.currentIdx = target;
+      updateQBadge(target, S.interview.total);
+      await refreshNav();
+      showQuestion(jr.question_text, target + 1);
+      $('answer-input').value = jr.previous_answer || '';
+      $('char-count').textContent = jr.previous_answer ? `${jr.previous_answer.length} 字` : '0 字';
+      $('answer-input').disabled = false;
+      document.querySelector('#answer-card .btn-row').innerHTML = `
+        <button class="btn btn-ghost btn-sm" onclick="getHint()">💡 提示</button>
+        <button class="btn btn-outline btn-sm" onclick="skipQ()">⏭ 跳过</button>
+        <button class="btn btn-primary" onclick="submitAnswer()">📤 提交回答</button>
+      `;
+    }
+  } else if (r.next_question) {
+    showQuestion(r.next_question, S.interview.currentIdx + 1);
+    $('answer-input').value = '';
+    $('char-count').textContent = '0 字';
+  }
+}
+
+async function getHint() {
+  const r = await api.post('/api/interview/hint');
+  if (r.success) {
+    $('feedback-area').innerHTML = `<div class="card"><div class="feedback-card" style="color:var(--accent)">${esc(r.hint)}</div></div>`;
+  }
+}
+
+function updateQBadge(current, total) {
+  const badge = $('q-badge');
+  badge.textContent = `${current}/${total}`;
+  badge.style.display = total > 0 ? '' : 'none';
+}
+
+// ══════════════ Question Navigator ══════════════
+
+async function refreshNav() {
+  const r = await api.get(`/api/interview/status?session_id=${S.sessionId}`);
+  if (!r.success) return;
+
+  const states = r.questions || [];
+  S.interview.currentIdx = r.current_index;
+  const nav = $('q-nav-bar');
+  if (!nav) return;
+
+  let html = '<span class="q-nav-label">题目:</span>';
+  for (const s of states) {
+    const cls = s.status; // answered | skipped | current | pending
+    const scoreHtml = s.score != null ? `<span class="score-dot">${Math.round(s.score)}</span>` : '';
+    html += `<div class="q-dot ${cls}" onclick="jumpToQuestion(${s.index})" title="第${s.index+1}题 · ${cls==='answered'?'已答':cls==='skipped'?'已跳过':cls==='current'?'当前':'未答'}${s.score!=null?' · '+s.score+'分':''}">${s.index+1}${scoreHtml}</div>`;
+  }
+  html += `<span class="q-return${S.interview.forwardIndex != null ? ' visible' : ''}" onclick="returnToCurrent()" id="return-btn">📍 回到第${(S.interview.forwardIndex??S.interview.currentIdx)+1}题</span>`;
+  nav.innerHTML = html;
+}
+
+async function jumpToQuestion(index) {
+  if (index === S.interview.currentIdx && S.interview.forwardIndex == null) return;
+
+  // 记录当前进度，用于稍后返回
+  if (S.interview.forwardIndex == null) {
+    S.interview.forwardIndex = S.interview.currentIdx;
+  }
+
+  const r = await api.post('/api/interview/jump', { question_index: index });
+  if (!r.success) return toast(r.error, true);
+
+  S.interview.currentIdx = index;
+  updateQBadge(index, S.interview.total);
+  refreshNav();
+
+  // 渲染题目
+  showQuestion(r.question_text, index + 1);
+
+  // 显示之前的回答（如果有）
+  if (r.previous_answer) {
+    $('answer-input').value = r.previous_answer;
+    $('char-count').textContent = `${r.previous_answer.length} 字`;
+  } else {
+    $('answer-input').value = '';
+    $('char-count').textContent = '0 字';
+  }
+
+  // 显示之前的反馈（如果有）
+  if (r.previous_feedback) {
+    $('feedback-area').innerHTML = `<div class="card"><h3>📊 上次评估</h3><div class="feedback-card">${renderFeedback(r.previous_feedback)}</div></div>`;
+  } else {
+    $('feedback-area').innerHTML = '';
+  }
+
+  $('answer-input').disabled = false;
+  document.querySelector('#answer-card .btn-row').innerHTML = `
+    <button class="btn btn-ghost btn-sm" onclick="getHint()">💡 提示</button>
+    <button class="btn btn-outline btn-sm" onclick="skipQ()">⏭ 跳过</button>
+    <button class="btn btn-primary" onclick="submitAnswer()">📤 提交修改</button>
+  `;
+
+  // 滚动到题目区
+  $('question-area').scrollIntoView({ behavior: 'smooth' });
+}
+
+async function returnToCurrent() {
+  const target = S.interview.forwardIndex ?? S.interview.currentIdx;
+  S.interview.forwardIndex = null;
+  await jumpToQuestion(target);
+  S.interview.forwardIndex = null; // 清除标记
+  refreshNav();
+}
+
+function renderFeedback(text) {
+  if (!text) return '';
+  // Convert simple markdown to styled HTML
+  let html = esc(text);
+
+  // Bold
+  html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+
+  // Score bars — convert "得分 | X | 10" patterns
+  html = html.replace(/│\s*(\d+(?:\.\d+)?)\s*│\s*10\s*│/g, (m, score) => {
+    const n = parseFloat(score);
+    const cls = n >= 8 ? 'high' : n >= 5 ? 'mid' : 'low';
+    const w = Math.round(n * 10);
+    return `│ <span class="score-bar ${cls}" style="width:${w}px"></span> <strong>${score}</strong> │ 10 │`;
+  });
+
+  // Line breaks
+  html = html.replace(/\n/g, '<br>');
+
+  // Special sections
+  html = html.replace(/✅/g, '<span style="color:var(--green)">✅</span>');
+  html = html.replace(/🔧/g, '<span style="color:var(--yellow)">🔧</span>');
+  html = html.replace(/📖/g, '<span style="color:var(--blue)">📖</span>');
+  html = html.replace(/💡/g, '<span style="color:var(--accent)">💡</span>');
+  html = html.replace(/⭐/g, '<span style="color:#eab308">⭐</span>');
+
+  return html;
+}
+
+// ══════════════ Phase 4: Report ══════════════
+async function renderPhase4() {
+  updateSidebar('report');
+  $('main-content').innerHTML = `
+    <div class="card" style="text-align:center;padding:60px 20px">
+      <div class="spinner" style="width:36px;height:36px;margin:0 auto 20px;"></div>
+      <h2>生成综合报告...</h2>
+    </div>
+  `;
+
+  const r = await api.get(`/api/report?session_id=${S.sessionId}`);
+  if (r.success) {
+    $('main-content').innerHTML = `
+      <h2 style="margin-bottom:20px;">📊 综合评估报告</h2>
+      <div class="card">
+        <div class="feedback-card">${renderFeedback(r.report)}</div>
+      </div>
+      <div class="btn-row" style="justify-content:center">
+        <button class="btn btn-primary" onclick="copyReport()">📋 复制报告</button>
+        <button class="btn btn-outline" onclick="navigateTo('collection')">🔄 重新开始</button>
+      </div>
+    `;
+    setStatus('报告生成完成', true);
+  } else {
+    $('main-content').innerHTML = `
+      <div class="card" style="text-align:center;padding:40px">
+        <h2>⚠️ 暂无报告</h2>
+        <p class="desc">${r.error || '请先完成至少一个面试问题的回答'}</p>
+        <button class="btn btn-primary" onclick="navigateTo('simulation')">进入面试</button>
+      </div>
+    `;
+  }
+}
+
+function copyReport() {
+  const t = document.querySelector('.feedback-card').textContent;
+  navigator.clipboard.writeText(t).then(() => toast('报告已复制'));
+}
+
+// ══════════════ Init ══════════════
+(async function() {
+  await initSession();
+  renderPhase1();
+})();
+</script>
+</body>
+</html>

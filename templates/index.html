@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简历智能面试准备系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .step-number {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .upload-zone {
+            border: 2px dashed #ddd;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upload-zone:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .upload-zone.dragover {
+            border-color: #667eea;
+            background: #f0f3ff;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .upload-hint {
+            color: #999;
+            font-size: 0.85rem;
+            margin-top: 8px;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+            box-shadow: none;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .status {
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            display: block;
+        }
+
+        .preview {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-size: 0.9rem;
+            color: #666;
+            display: none;
+        }
+
+        .preview.show {
+            display: block;
+        }
+
+        /* 面试问答区域 */
+        .interview-section {
+            display: none;
+        }
+
+        .interview-section.active {
+            display: block;
+        }
+
+        .question-box {
+            background: linear-gradient(135deg, #667eea20 0%, #764ba220 100%);
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 0 12px 12px 0;
+            margin-bottom: 20px;
+        }
+
+        .question-type {
+            font-size: 0.8rem;
+            color: #667eea;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .answer-area {
+            margin-top: 20px;
+        }
+
+        .answer-area textarea {
+            min-height: 150px;
+        }
+
+        .feedback-box {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .feedback-box.show {
+            display: block;
+        }
+
+        .score-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .feedback-item {
+            margin: 12px 0;
+        }
+
+        .feedback-label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+        }
+
+        .progress-text {
+            text-align: center;
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+
+        /* 报告区域 */
+        .report-section {
+            display: none;
+        }
+
+        .report-section.active {
+            display: block;
+        }
+
+        .report-content {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            max-height: 500px;
+            overflow-y: auto;
+            font-size: 0.9rem;
+            line-height: 1.8;
+        }
+
+        /* Markdown渲染样式 */
+        .report-content h1 { font-size: 1.5rem; color: #333; margin: 0 0 15px; padding-bottom: 10px; border-bottom: 2px solid #667eea; }
+        .report-content h2 { font-size: 1.2rem; color: #444; margin: 20px 0 10px; }
+        .report-content h3 { font-size: 1rem; color: #555; margin: 15px 0 8px; }
+        .report-content p { margin: 8px 0; }
+        .report-content ul, .report-content ol { margin: 8px 0; padding-left: 25px; }
+        .report-content li { margin: 4px 0; }
+        .report-content table { border-collapse: collapse; width: 100%; margin: 10px 0; }
+        .report-content th, .report-content td { border: 1px solid #ddd; padding: 8px 12px; text-align: left; }
+        .report-content th { background: #667eea; color: white; }
+        .report-content hr { border: none; border-top: 1px solid #ddd; margin: 15px 0; }
+        .report-content strong { color: #333; }
+        .report-content code { background: #e9ecef; padding: 2px 6px; border-radius: 3px; font-size: 0.85em; }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .quick-nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .quick-nav a {
+            padding: 8px 16px;
+            background: #f0f0f0;
+            border-radius: 20px;
+            color: #666;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .quick-nav a:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .tips {
+            background: #fffbeb;
+            border-left: 4px solid #fbbf24;
+            padding: 15px;
+            border-radius: 0 8px 8px 0;
+            margin: 15px 0;
+            font-size: 0.9rem;
+        }
+
+        .tips strong {
+            color: #b45309;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>简历智能面试准备系统</h1>
+
+        <div class="quick-nav">
+            <a href="/">简历上传</a>
+            <a href="/jd-generator">JD生成器</a>
+        </div>
+
+        <!-- API配置 -->
+        <div class="card" id="configCard">
+            <h2><span style="background:#10b981">⚙️</span> LLM API配置</h2>
+
+            <div id="configStatus" class="status" style="display:none;"></div>
+
+            <div id="configForm">
+                <div class="input-group">
+                    <label>API Provider</label>
+                    <select id="apiProvider" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;">
+                        <option value="deepseek">DeepSeek (推荐，便宜好用)</option>
+                        <option value="openai">OpenAI (GPT-4)</option>
+                        <option value="claude">Claude (Anthropic)</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>API Key</label>
+                    <input type="password" id="apiKey" placeholder="sk-..." style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;">
+                </div>
+
+                <div class="tips" style="background:#ecfdf5;border-left-color:#10b981;">
+                    <strong>💡 DeepSeek获取：</strong>前往 <a href="https://platform.deepseek.com" target="_blank">platform.deepseek.com</a> 注册后创建API Key，免费额度用完后再充值（很便宜）
+                </div>
+
+                <button class="btn" id="configBtn" style="background:#10b981;margin-top:10px;" onclick="configureAPI()">
+                    配置并测试
+                </button>
+            </div>
+
+            <div id="configSuccess" style="display:none;">
+                <div style="background:#d1fae5;color:#065f46;padding:15px;border-radius:8px;margin-top:10px;">
+                    ✅ <strong>API已配置成功！</strong> 现在可以上传简历开始面试准备。
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 1: 上传简历 -->
+        <div class="card" id="uploadCard">
+            <h2><span class="step-number">1</span>上传简历</h2>
+
+            <div class="upload-zone" id="uploadZone">
+                <div class="upload-icon">📄</div>
+                <div class="upload-text">点击或拖拽上传简历</div>
+                <div class="upload-hint">支持 PDF、DOCX、TXT 格式</div>
+                <input type="file" id="resumeFile" accept=".pdf,.docx,.txt">
+            </div>
+
+            <div class="preview" id="resumePreview"></div>
+            <div class="status" id="uploadStatus"></div>
+        </div>
+
+        <!-- Step 2: 填写信息 -->
+        <div class="card hidden" id="infoCard">
+            <h2><span class="step-number">2</span>填写目标职位</h2>
+
+            <div class="input-group">
+                <label>职位名称</label>
+                <input type="text" id="positionTitle" placeholder="例如：高级后端工程师">
+            </div>
+
+            <div class="input-group">
+                <label>公司名称</label>
+                <input type="text" id="companyName" placeholder="例如：字节跳动">
+            </div>
+
+            <div class="input-group">
+                <label>职位描述（可选）</label>
+                <textarea id="jdText" placeholder="粘贴职位描述内容，或留空使用简化分析"></textarea>
+            </div>
+
+            <div class="tips">
+                <strong>提示：</strong>越详细的职位描述，生成的面试问题越精准。如没有JD，可以使用JD生成器创建。
+            </div>
+
+            <div class="btn-group">
+                <button class="btn" id="startAnalyzeBtn">开始深度分析</button>
+                <button class="btn btn-secondary" id="backBtn">重新上传</button>
+            </div>
+
+            <div class="status" id="analyzeStatus"></div>
+        </div>
+
+        <!-- Step 3: 模拟面试 -->
+        <div class="card interview-section" id="interviewCard">
+            <h2><span class="step-number">3</span>模拟面试</h2>
+
+            <!-- 问题导航 -->
+            <div style="display:flex;justify-content:center;gap:8px;margin-bottom:15px;" id="questionNav">
+            </div>
+
+            <div class="progress-text" id="progressText">问题 1 / 6</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+
+            <div class="question-box">
+                <div class="question-type" id="questionType">行为面试</div>
+                <div class="question-text" id="questionText">加载中...</div>
+            </div>
+
+            <div class="answer-area">
+                <textarea id="answerText" placeholder="请输入你的回答...&#10;提示：使用STAR原则（情境-任务-行动-结果）组织回答"></textarea>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-secondary" id="prevBtn">上一题</button>
+                <button class="btn" id="submitAnswerBtn">保存答案</button>
+                <button class="btn btn-secondary" id="nextBtn">下一题</button>
+            </div>
+
+            <div style="text-align:center;margin-top:15px;">
+                <button class="btn" id="finishBtn" style="background:#10b981;display:none;">完成面试 →</button>
+            </div>
+
+            <div class="feedback-box" id="feedbackBox">
+                <div style="margin-bottom: 15px;">
+                    <span class="score-badge" id="scoreBadge">7/10</span>
+                </div>
+                <div class="feedback-item">
+                    <span class="feedback-label">✅ 亮点：</span>
+                    <span id="strengthsText"></span>
+                </div>
+                <div class="feedback-item">
+                    <span class="feedback-label">🔧 改进建议：</span>
+                    <span id="improvementsText"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 4: 最终报告 -->
+        <div class="card report-section" id="reportCard">
+            <h2><span class="step-number">4</span>面试评估报告</h2>
+
+            <div style="margin-bottom: 20px;">
+                <span class="score-badge" id="finalScore">0/10</span>
+            </div>
+
+            <div class="report-content" id="reportContent">
+                报告生成中...
+            </div>
+
+            <div class="btn-group">
+                <button class="btn" id="restartBtn">重新开始</button>
+                <button class="btn btn-secondary" onclick="window.print()">打印报告</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 状态管理
+        let state = {
+            resumeText: '',
+            currentQuestionIndex: 0,
+            totalQuestions: 6,
+            questions: []
+        };
+
+        // DOM元素
+        const uploadZone = document.getElementById('uploadZone');
+        const resumeFile = document.getElementById('resumeFile');
+        const uploadStatus = document.getElementById('uploadStatus');
+        const resumePreview = document.getElementById('resumePreview');
+        const uploadCard = document.getElementById('uploadCard');
+        const infoCard = document.getElementById('infoCard');
+        const interviewCard = document.getElementById('interviewCard');
+        const reportCard = document.getElementById('reportCard');
+
+        // 文件上传处理
+        uploadZone.addEventListener('click', () => resumeFile.click());
+
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        });
+
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.classList.remove('dragover');
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file) handleFileUpload(file);
+        });
+
+        resumeFile.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) handleFileUpload(file);
+        });
+
+        // API配置
+        async function configureAPI() {
+            const apiKey = document.getElementById('apiKey').value.trim();
+            const provider = document.getElementById('apiProvider').value;
+
+            if (!apiKey) {
+                alert('请输入API密钥');
+                return;
+            }
+
+            const btn = document.getElementById('configBtn');
+            btn.disabled = true;
+            btn.textContent = '配置中...';
+
+            try {
+                const response = await fetch('/configure', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ api_key: apiKey, provider })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('configForm').style.display = 'none';
+                    document.getElementById('configSuccess').style.display = 'block';
+                    document.getElementById('configStatus').className = 'status success';
+                    document.getElementById('configStatus').textContent = data.message;
+                    document.getElementById('configStatus').style.display = 'block';
+                } else {
+                    alert('配置失败: ' + data.error);
+                    btn.disabled = false;
+                    btn.textContent = '配置并测试';
+                }
+            } catch (error) {
+                alert('配置失败: ' + error.message);
+                btn.disabled = false;
+                btn.textContent = '配置并测试';
+            }
+        }
+
+        // 检查配置状态
+        async function checkConfig() {
+            try {
+                const response = await fetch('/check-config');
+                const data = await response.json();
+                if (data.configured) {
+                    document.getElementById('configForm').style.display = 'none';
+                    document.getElementById('configSuccess').style.display = 'block';
+                }
+            } catch (e) {}
+        }
+        checkConfig();
+
+        async function handleFileUpload(file) {
+            const formData = new FormData();
+            formData.append('resume', file);
+
+            try {
+                uploadStatus.className = 'status info';
+                uploadStatus.textContent = '上传中...';
+                uploadStatus.style.display = 'block';
+
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    state.resumeText = data.preview;
+                    uploadStatus.className = 'status success';
+                    uploadStatus.textContent = `简历已上传: ${data.resume_name}`;
+                    resumePreview.textContent = data.preview;
+                    resumePreview.classList.add('show');
+
+                    // 跳转到下一步
+                    uploadCard.classList.add('hidden');
+                    infoCard.classList.remove('hidden');
+                    infoCard.classList.add('fade-in');
+                } else {
+                    uploadStatus.className = 'status error';
+                    uploadStatus.textContent = data.error;
+                }
+            } catch (error) {
+                uploadStatus.className = 'status error';
+                uploadStatus.textContent = '上传失败: ' + error.message;
+            }
+        }
+
+        // 返回按钮
+        document.getElementById('backBtn').addEventListener('click', () => {
+            infoCard.classList.add('hidden');
+            uploadCard.classList.remove('hidden');
+        });
+
+        // 开始分析/启动面试
+        document.getElementById('startAnalyzeBtn').addEventListener('click', async () => {
+            const positionTitle = document.getElementById('positionTitle').value;
+            const companyName = document.getElementById('companyName').value;
+            const jdText = document.getElementById('jdText').value;
+
+            if (!positionTitle) {
+                alert('请输入职位名称');
+                return;
+            }
+
+            const btn = document.getElementById('startAnalyzeBtn');
+            btn.disabled = true;
+            btn.textContent = '生成中...';
+
+            try {
+                // 直接调用start-interview，它会检查API配置
+                const response = await fetch('/start-interview', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        resume_text: state.resumeText,
+                        jd_text: jdText,
+                        position_title: positionTitle,
+                        company_name: companyName
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // API已配置，开始面试
+                    state.totalQuestions = data.total_questions;
+                    state.questions = data.questions || [];
+                    state.currentQuestionIndex = 0;
+
+                    infoCard.classList.add('hidden');
+                    interviewCard.classList.add('active', 'fade-in');
+
+                    // 初始化导航
+                    initQuestionNav();
+
+                    // 显示开场白
+                    if (confirm(data.intro + '\n\n点击确定开始面试')) {
+                        showCurrentQuestion();
+                    }
+                } else if (data.need_config) {
+                    // 需要配置API
+                    alert('⚠️ ' + data.message + '\n\n请先在页面顶部配置DeepSeek API密钥');
+                    document.getElementById('configCard').scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    alert('启动失败: ' + data.error);
+                }
+            } catch (error) {
+                alert('启动失败: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '开始面试';
+            }
+        });
+
+        // 初始化导航
+        function initQuestionNav() {
+            const nav = document.getElementById('questionNav');
+            nav.innerHTML = '';
+            for (let i = 0; i < state.totalQuestions; i++) {
+                const btn = document.createElement('button');
+                btn.textContent = i + 1;
+                btn.style.cssText = 'width:36px;height:36px;border-radius:50%;border:2px solid #667eea;background:white;color:#667eea;font-weight:bold;cursor:pointer;';
+                btn.onclick = () => goToQuestion(i);
+                nav.appendChild(btn);
+            }
+            updateNavStyle();
+        }
+
+        function updateNavStyle() {
+            const nav = document.getElementById('questionNav');
+            const buttons = nav.querySelectorAll('button');
+            buttons.forEach((btn, i) => {
+                if (i === state.currentQuestionIndex) {
+                    btn.style.background = '#667eea';
+                    btn.style.color = 'white';
+                } else if (state.questions[i] && state.questions[i].userAnswer) {
+                    btn.style.background = '#10b981';
+                    btn.style.color = 'white';
+                    btn.style.borderColor = '#10b981';
+                } else {
+                    btn.style.background = 'white';
+                    btn.style.color = '#667eea';
+                }
+            });
+
+            // 更新按钮状态
+            document.getElementById('prevBtn').disabled = state.currentQuestionIndex === 0;
+            document.getElementById('nextBtn').disabled = state.currentQuestionIndex === state.totalQuestions - 1;
+
+            // 显示完成按钮
+            const answeredCount = state.questions.filter(q => q.userAnswer).length;
+            document.getElementById('finishBtn').style.display = answeredCount > 0 ? 'inline-block' : 'none';
+        }
+
+        function goToQuestion(idx) {
+            // 保存当前回答
+            if (state.questions[state.currentQuestionIndex]) {
+                state.questions[state.currentQuestionIndex].userAnswer = document.getElementById('answerText').value;
+            }
+
+            state.currentQuestionIndex = idx;
+            showCurrentQuestion();
+            updateNavStyle();
+        }
+
+        function showCurrentQuestion() {
+            const q = state.questions[state.currentQuestionIndex];
+            if (q) {
+                document.getElementById('questionText').textContent = q.question;
+                document.getElementById('questionType').textContent =
+                    q.type === 'behavioral' ? '行为面试' :
+                    q.type === 'technical' ? '技术问题' : '实操题';
+                document.getElementById('answerText').value = q.userAnswer || '';
+            }
+            updateProgress();
+        }
+
+        function saveAnswer() {
+            const answer = document.getElementById('answerText').value;
+            if (state.questions[state.currentQuestionIndex]) {
+                state.questions[state.currentQuestionIndex].userAnswer = answer;
+            }
+            updateNavStyle();
+        }
+
+        // 保存答案
+        document.getElementById('submitAnswerBtn').addEventListener('click', () => {
+            saveAnswer();
+            alert('答案已保存');
+        });
+
+        // 上一题
+        document.getElementById('prevBtn').addEventListener('click', () => {
+            if (state.currentQuestionIndex > 0) {
+                saveAnswer();
+                state.currentQuestionIndex--;
+                showCurrentQuestion();
+                updateNavStyle();
+            }
+        });
+
+        // 下一题
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            if (state.currentQuestionIndex < state.totalQuestions - 1) {
+                saveAnswer();
+                state.currentQuestionIndex++;
+                showCurrentQuestion();
+                updateNavStyle();
+            }
+        });
+
+        // 完成面试
+        document.getElementById('finishBtn').addEventListener('click', () => {
+            saveAnswer();
+            const answered = state.questions.filter(q => q.userAnswer).length;
+            if (answered < state.totalQuestions && !confirm(`已回答${answered}题，还有${state.totalQuestions - answered}题未回答。确定要提交吗？`)) {
+                return;
+            }
+            generateReport();
+        });
+
+        function showFeedback(data) {
+            const feedbackBox = document.getElementById('feedbackBox');
+            feedbackBox.classList.add('show');
+
+            // 解析评分
+            const scoreMatch = data.feedback.match(/评分.*?(\d+)/);
+            const score = scoreMatch ? scoreMatch[1] : '7';
+            document.getElementById('scoreBadge').textContent = score + '/10';
+
+            // 解析亮点
+            const strengthsMatch = data.feedback.match(/亮点.*?:([\s\S]*?)(?=改进|$)/i);
+            document.getElementById('strengthsText').textContent = strengthsMatch
+                ? strengthsMatch[1].replace(/^\d+\.\s*/gm, '').trim()
+                : '回答完整';
+
+            // 解析改进建议
+            const improvementsMatch = data.feedback.match(/改进.*?:([\s\S]*?)(?=\n\n|$)/i);
+            document.getElementById('improvementsText').textContent = improvementsMatch
+                ? improvementsMatch[1].replace(/^\d+\.\s*/gm, '').trim()
+                : '可以进一步量化成果';
+        }
+
+        function updateProgress() {
+            document.getElementById('progressText').textContent =
+                `问题 ${state.currentQuestionIndex + 1} / ${state.totalQuestions}`;
+            document.getElementById('progressFill').style.width =
+                `${((state.currentQuestionIndex + 1) / state.totalQuestions) * 100}%`;
+        }
+
+        async function generateReport() {
+            interviewCard.classList.remove('active');
+            reportCard.classList.add('active', 'fade-in');
+
+            // 收集所有问题和回答
+            const qaData = state.questions.map((q, i) => ({
+                question: q.question,
+                type: q.type,
+                answer: q.userAnswer || ''
+            }));
+
+            try {
+                const response = await fetch('/generate-report', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        resume_text: state.resumeText,
+                        jd_text: document.getElementById('jdText').value,
+                        position_title: document.getElementById('positionTitle').value,
+                        qa_data: qaData
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('finalScore').textContent = data.overall_score + '/10';
+                    // 使用marked.js渲染Markdown
+                    document.getElementById('reportContent').innerHTML = marked.parse(data.report_markdown || '');
+                }
+            } catch (error) {
+                document.getElementById('reportContent').innerHTML = '<p>报告生成失败: ' + error.message + '</p>';
+            }
+        }
+
+        // 重新开始
+        document.getElementById('restartBtn').addEventListener('click', () => {
+            location.reload();
+        });
+    </script>
+</body>
+</html>

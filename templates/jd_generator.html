@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JD生成器 - 简历智能面试准备系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .input-group input,
+        .input-group select,
+        .input-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus,
+        .input-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .output-box {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .output-box.show {
+            display: block;
+        }
+
+        .output-box pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .copy-btn {
+            background: #e0e0e0;
+            color: #333;
+            margin-left: 10px;
+        }
+
+        .copy-btn:hover {
+            background: #d0d0d0;
+            box-shadow: none;
+        }
+
+        .quick-nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .quick-nav a {
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            color: white;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+
+        .quick-nav a:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .tips {
+            background: #e8f4fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            border-radius: 0 8px 8px 0;
+            margin: 15px 0;
+            font-size: 0.9rem;
+            color: #1565c0;
+        }
+
+        .status {
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .status.show {
+            display: block;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>JD生成器</h1>
+
+        <div class="quick-nav">
+            <a href="/">简历上传</a>
+            <a href="/jd-generator">JD生成器</a>
+        </div>
+
+        <div class="card">
+            <h2>生成标准职位描述</h2>
+
+            <div class="input-group">
+                <label>岗位名称</label>
+                <input type="text" id="positionName" placeholder="例如：高级后端工程师">
+            </div>
+
+            <div class="input-group">
+                <label>所属行业</label>
+                <select id="industry">
+                    <option value="">请选择</option>
+                    <option value="互联网/软件">互联网/软件</option>
+                    <option value="金融科技">金融科技</option>
+                    <option value="电商/零售">电商/零售</option>
+                    <option value="教育科技">教育科技</option>
+                    <option value="医疗健康">医疗健康</option>
+                    <option value="人工智能">人工智能</option>
+                    <option value="游戏">游戏</option>
+                    <option value="其他">其他</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>工作年限要求</label>
+                <select id="experience">
+                    <option value="">请选择</option>
+                    <option value="1-3年">1-3年</option>
+                    <option value="3-5年">3-5年</option>
+                    <option value="5-8年">5-8年</option>
+                    <option value="8年以上">8年以上</option>
+                    <option value="不限">不限</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>薪资范围</label>
+                <input type="text" id="salary" placeholder="例如：25k-45k · 15薪">
+            </div>
+
+            <div class="input-group">
+                <label>学历要求</label>
+                <select id="education">
+                    <option value="">请选择</option>
+                    <option value="本科及以上">本科及以上</option>
+                    <option value="硕士及以上">硕士及以上</option>
+                    <option value="博士优先">博士优先</option>
+                    <option value="大专及以上">大专及以上</option>
+                    <option value="不限">不限</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>核心技能要求（逗号分隔）</label>
+                <input type="text" id="skills" placeholder="例如：Python, Go, MySQL, K8s, 微服务">
+            </div>
+
+            <div class="input-group">
+                <label>岗位职责（每行一条）</label>
+                <textarea id="responsibilities" placeholder="例如：&#10;负责核心系统架构设计与实现&#10;带领团队完成技术攻坚&#10;推动研发流程优化"></textarea>
+            </div>
+
+            <div class="tips">
+                <strong>提示：</strong>填写基本信息后点击"生成JD"，系统会构建完整的职位描述，可直接用于面试准备。
+            </div>
+
+            <button class="btn" id="generateBtn">生成JD</button>
+            <div class="status" id="status"></div>
+
+            <div class="output-box" id="outputBox">
+                <h3 style="margin-bottom: 15px; color: #333;">生成的职位描述</h3>
+                <pre id="jdContent"></pre>
+                <button class="btn copy-btn" id="copyBtn">复制</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('generateBtn').addEventListener('click', async () => {
+            const positionName = document.getElementById('positionName').value;
+            const industry = document.getElementById('industry').value;
+            const experience = document.getElementById('experience').value;
+            const salary = document.getElementById('salary').value;
+            const education = document.getElementById('education').value;
+            const skills = document.getElementById('skills').value;
+            const responsibilities = document.getElementById('responsibilities').value;
+
+            if (!positionName) {
+                alert('请输入岗位名称');
+                return;
+            }
+
+            const btn = document.getElementById('generateBtn');
+            btn.disabled = true;
+            btn.textContent = '生成中...';
+
+            try {
+                const response = await fetch('/jd-generator', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        position_name: positionName,
+                        industry,
+                        experience,
+                        salary,
+                        education,
+                        skills,
+                        responsibilities
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('jdContent').textContent = data.jd_text;
+                    document.getElementById('outputBox').classList.add('show');
+                    document.getElementById('status').className = 'status success show';
+                    document.getElementById('status').textContent = 'JD生成成功！';
+                } else {
+                    document.getElementById('status').className = 'status error show';
+                    document.getElementById('status').textContent = data.error;
+                }
+            } catch (error) {
+                document.getElementById('status').className = 'status error show';
+                document.getElementById('status').textContent = '生成失败: ' + error.message;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '生成JD';
+            }
+        });
+
+        document.getElementById('copyBtn').addEventListener('click', () => {
+            const content = document.getElementById('jdContent').textContent;
+            navigator.clipboard.writeText(content).then(() => {
+                const btn = document.getElementById('copyBtn');
+                btn.textContent = '已复制!';
+                setTimeout(() => {
+                    btn.textContent = '复制';
+                }, 2000);
+            });
+        });
+    </script>
+</body>
+</html>
